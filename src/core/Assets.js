@@ -13,7 +13,8 @@ export async function loadAssets(files = ['models/rocks.glb', 'models/props.glb'
     const t = setTimeout(() => resolve(null), timeoutMs);
     loader.load(url, (g) => { clearTimeout(t); resolve(g); }, undefined, (err) => { clearTimeout(t); console.warn('asset failed', url, err?.message || err); resolve(null); });
   });
-  const results = await Promise.all(files.map(one));
+  // GLB first; an embedded-glTF .json twin is accepted for hosts that do not serve .glb
+  const results = await Promise.all(files.map(async (url) => (await one(url)) || (url.endsWith('.glb') ? one(url.replace(/\.glb$/, '.json')) : null)));
   for (const gltf of results) {
     if (!gltf) continue;
     for (const child of gltf.scene.children) {
