@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fbm, ridged, smoothstep, clamp, mulberry32, valueNoise } from '../core/Noise.js';
 import { detailNoiseCanvas, canvasTex, windowsTexture } from '../models/Textures.js';
+import { Assets } from '../core/Assets.js';
 
 const SEA_FLOOR = -45;
 
@@ -362,8 +363,10 @@ function makeRocks(pts, seed) {
       rockGeos.push(g);
     }
   }
-  const mat = new THREE.MeshStandardMaterial({ color: 0x55514c, roughness: 0.95, flatShading: false });
-  const inst = new THREE.InstancedMesh(rockGeos[seed % 3], mat, pts.length);
+  // Blender-authored boulders (blender/generate_assets.py) when available, procedural otherwise
+  const authored = Assets.mesh(`Rock_${seed % 4}`);
+  const mat = authored ? authored.material : new THREE.MeshStandardMaterial({ color: 0x55514c, roughness: 0.95, flatShading: false });
+  const inst = new THREE.InstancedMesh(authored ? authored.geometry : rockGeos[seed % 3], mat, pts.length);
   const m = new THREE.Matrix4();
   pts.forEach(([x, y, z, s, r], i) => {
     m.compose(new THREE.Vector3(x, y - s * 0.25, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(r * 0.3, r, r * 0.2)), new THREE.Vector3(s, s, s));

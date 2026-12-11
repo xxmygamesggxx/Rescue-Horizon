@@ -5,6 +5,7 @@ import { Save } from './core/Save.js';
 import { AudioEngine } from './core/Audio.js';
 import { Radio } from './core/Radio.js';
 import { World } from './scenes/World.js';
+import { loadAssets } from './core/Assets.js';
 import { HangarScene } from './scenes/HangarScene.js';
 import { UI } from './ui/UI.js';
 import { heliById } from './game/HelicopterData.js';
@@ -25,6 +26,8 @@ class Game {
     this.input = new Input(canvas);
     this.audio = new AudioEngine(this.save.settings);
     this.radio = new Radio(this.audio, this.save.settings);
+    progress(0.08, 'Blender assets');
+    await loadAssets();
     await nextFrame();
     this.world = new World(this.engine, this.audio, this.radio, this.save.settings, progress);
     await nextFrame();

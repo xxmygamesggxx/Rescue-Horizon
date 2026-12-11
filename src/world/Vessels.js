@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { LoftBody, PartBuilder, M4 } from '../models/Loft.js';
 import { makeCanvas, canvasTex, noiseFill, radialGlowTexture } from '../models/Textures.js';
 import { mulberry32 } from '../core/Noise.js';
+import { Assets } from '../core/Assets.js';
 
 function hullTexture(body, { top, bottom, stripe, name, waterV = 0.31 }) {
   const W = 1024, H = 512;
@@ -212,6 +213,16 @@ export class Vessel {
     // a larger floating hatch / door survivors cling to
     pb.add('white', new THREE.BoxGeometry(2.4, 0.18, 1.6), M4([0, 0.05, 0]));
     this.model.add(pb.build(m));
+    // Blender-authored flotsam: life ring, barrels, buoy, crate, jerrycan
+    const kinds = [['LifeRing', 0.02, 0], ['Barrel', 0.05, Math.PI / 2], ['Barrel', 0.05, Math.PI / 2], ['Buoy', -0.15, 0], ['Crate', -0.1, 0.12], ['Jerrycan', -0.05, Math.PI / 2]];
+    for (const [name, y, tilt] of kinds) {
+      const o = Assets.clone(name);
+      if (!o) continue;
+      const a = rnd() * Math.PI * 2, r = 2.5 + rnd() * 5;
+      o.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+      o.rotation.set(tilt, rnd() * Math.PI * 2, 0, 'YXZ');
+      this.model.add(o);
+    }
     this.deckY = 0.15; this.length = 3; this.beam = 2; this.draft = 0.0;
     this.spots = [new THREE.Vector3(0.5, 0.15, 0.2), new THREE.Vector3(-0.6, 0.15, -0.2), new THREE.Vector3(2.5, -0.6, 1.5), new THREE.Vector3(-2.2, -0.6, -2.0)];
     this.small = true;

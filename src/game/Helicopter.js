@@ -439,7 +439,7 @@ export class Helicopter {
       const gAt = world.terrain.groundAt(pos.x, pos.z);
       const overWater = (this.waterHeight ?? -99) > gAt;
       const deck = !overWater && gAt > world.terrain.heightAt(pos.x, pos.z) + 0.5; // helipad / roof: little loose dirt
-      const rate = overWater ? 520 : deck ? 18 : 140;
+      const rate = overWater ? 200 : deck ? 18 : 120;
       const fl = wash * rate * dt;
       const n = Math.floor(fl) + (Math.random() < fl % 1 ? 1 : 0);
       for (let i = 0; i < n; i++) {
@@ -448,7 +448,7 @@ export class Helicopter {
         const x = pos.x + Math.cos(a) * r, z = pos.z + Math.sin(a) * r;
         const y = overWater ? world.ocean.heightAt(x, z) + 0.3 : world.terrain.groundAt(x, z) + 0.3;
         const sp = 10 + wash * 14;
-        if (overWater) ps.spray.emit({ x, y, z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 1 + Math.random() * 3, life: 1.6 + Math.random(), size: 2.5, sizeEnd: 12, alpha: 0.32 * wash, r: 0.85, g: 0.9, b: 0.95, drag: 1.1, buoy: 0.6 });
+        if (overWater) ps.spray.emit({ x, y, z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 1 + Math.random() * 3, life: 1.4 + Math.random() * 0.8, size: 2.0, sizeEnd: 10, alpha: 0.2 * wash, r: 0.85, g: 0.9, b: 0.95, drag: 1.1, buoy: 0.6 });
         else ps.spray.emit({ x, y, z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 1 + Math.random() * 2, life: 1.8, size: 2.5, sizeEnd: 10, alpha: (deck ? 0.08 : 0.2) * wash, r: 0.62, g: 0.55, b: 0.44, drag: 1.2, buoy: 0.4 });
       }
     }

@@ -214,7 +214,7 @@ export class Ocean {
           float rH = length(toH);
           float dwRad = 7.0 + max(uHeli.y, 0.0) * 0.55;
           float dw = uDownwash * exp(-pow(rH / dwRad, 2.0));
-          dn += normalize(toH + 1e-4) * sin(rH * 1.4 - uTime * 16.0) * 0.55 * dw;
+          dn += normalize(toH + 1e-4) * sin(rH * 1.4 - uTime * 16.0) * 0.3 * dw;
           N = normalize(N + vec3(dn.x, 0.0, dn.y) * (0.75 + uRough * 1.2));
 
           float NdV = max(dot(N, V), 0.0);
@@ -257,7 +257,10 @@ export class Ocean {
           float crestFoam = smoothstep(0.42, 0.95, vCrest + fn * 0.35 - 0.1) * uFoamAmt;
           float streak = smoothstep(0.62, 0.8, fbm2(vec2(dot(xz, w), dot(xz, vec2(-w.y, w.x)) * 0.25) * 0.15 + uTime * 0.05, 3)) * uFoamAmt * 0.25;
           float foam = clamp(crestFoam * (0.5 + fn2 * 0.8) + streak * fn2, 0.0, 1.0);
-          float wash = dw * smoothstep(0.3, 0.75, fn2 * 0.7 + fn * 0.5 + dw * 0.3);
+          // downwash: an expanding ring of spray with radial streaks, calmer water right underneath
+          float ringW = exp(-pow((rH - dwRad * 0.75) / (dwRad * 0.45), 2.0));
+          float radial = fbm2(vec2(atan(toH.y, toH.x) * 3.0 + fn * 2.0, rH * 0.18 - uTime * 1.6), 4);
+          float wash = uDownwash * ringW * smoothstep(0.4, 0.85, radial * 0.7 + fn2 * 0.25 + fn * 0.25) * 0.6;
           foam = max(foam, wash);
           foam *= 1.0 - smoothstep(800.0, 4000.0, dist);
           vec3 foamCol = uSunColor * max(L.y, 0.0) * 0.55 + uAmbient * 1.3 + 0.01;
