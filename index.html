@@ -6,6 +6,13 @@
   <title>Rescue Horizon</title>
   <meta name="claude:search" content="A 3D helicopter search-and-rescue simulator you play in the browser. Fly an orange-and-white rescue helicopter over a realistic ocean, sweep the sea with a searchlight, winch survivors up from the water, wreckage and islands, and fly them back to base through storms, night and tornadoes. Includes flight training, a hangar of five aircraft and a mission campaign." />
   <link rel="stylesheet" href="./src/styles.css" />
+  <!-- Lets the unbundled source run as-is (e.g. GitHub Pages serving the repo). Vite bundles three and ignores this. -->
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
 </head>
 <body>
   <div id="app">

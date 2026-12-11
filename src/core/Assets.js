@@ -11,10 +11,13 @@ export async function loadAssets(files = ['models/rocks.glb', 'models/props.glb'
   const loader = new GLTFLoader();
   const one = (url) => new Promise((resolve) => {
     const t = setTimeout(() => resolve(null), timeoutMs);
-    loader.load(url, (g) => { clearTimeout(t); resolve(g); }, undefined, (err) => { clearTimeout(t); console.warn('asset failed', url, err?.message || err); resolve(null); });
+    loader.load(url, (g) => { clearTimeout(t); resolve(g); }, undefined, () => { clearTimeout(t); resolve(null); });
   });
   // GLB first; an embedded-glTF .json twin is accepted for hosts that do not serve .glb
-  const results = await Promise.all(files.map(async (url) => (await one(url)) || (url.endsWith('.glb') ? one(url.replace(/\.glb$/, '.json')) : null)));
+  // GLB first; then an embedded-glTF .json twin (hosts that do not serve .glb); then the unbundled
+  // repository layout, where public/ has not been flattened by the build
+  const tryAll = async (urls) => { for (const u of urls) { const g = await one(u); if (g) return g; } return null; };
+  const results = await Promise.all(files.map((url) => tryAll([url, url.replace(/\.glb$/, '.json'), 'public/' + url])));
   for (const gltf of results) {
     if (!gltf) continue;
     for (const child of gltf.scene.children) {
