@@ -88,11 +88,11 @@ export function rotorBlurTexture(blades = 4) {
     if (r < 1 && r > 0.06) {
       const streak = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(a * blades * 0.5)), 6);
       alpha = streak * (0.35 + 0.65 * r) * (1 - Math.pow(r, 14));
-      if (r > 0.92) alpha *= 1.6; // painted tips
+      if (r > 0.93) alpha *= 0.9; // faint painted-tip trace
     }
     const i = (y * s + x) * 4;
-    const tip = r > 0.92 ? 1 : 0;
-    img.data[i] = tip ? 230 : 40; img.data[i + 1] = tip ? 200 : 42; img.data[i + 2] = tip ? 60 : 46;
+    const tip = r > 0.93 ? 1 : 0;
+    img.data[i] = tip ? 120 : 40; img.data[i + 1] = tip ? 108 : 42; img.data[i + 2] = tip ? 60 : 46;
     img.data[i + 3] = Math.min(255, alpha * 140);
   }
   g.putImageData(img, 0, 0);

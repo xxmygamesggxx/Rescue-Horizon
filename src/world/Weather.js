@@ -40,13 +40,13 @@ class Rain {
           p -= streak * aEnd;
           vA = 1.0 - aEnd * 0.8; vEnd = aEnd;
           float d = length(p - uCam);
-          vA *= smoothstep(1.5, 4.0, d) * (1.0 - smoothstep(18.0, 30.0, d));
+          vA *= smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(16.0, 30.0, d));
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }
       `,
       fragmentShader: /* glsl */ `
         uniform float uIntensity; uniform vec3 uColor; varying float vA; varying float vEnd;
-        void main() { gl_FragColor = vec4(uColor * vA * uIntensity * 0.5, 1.0); }
+        void main() { gl_FragColor = vec4(uColor * vA * uIntensity * 0.38, 1.0); }
       `,
     });
     this.mesh = new THREE.LineSegments(g, this.material);
@@ -246,7 +246,7 @@ export class Weather {
     const w = env.windAt(camera.position, new THREE.Vector3());
     r.uVel.value.set(w.x - (velocity ? velocity.x : 0) * 0.5, 0, w.z - (velocity ? velocity.z : 0) * 0.5);
     r.uIntensity.value = env.rain;
-    r.uColor.value.copy(env.horizon).multiplyScalar(1.3).addScalar(0.05 + env.flashLight.intensity * 0.2);
+    r.uColor.value.copy(env.horizon).multiplyScalar(0.55).addScalar(0.015 + env.flashLight.intensity * 0.15);
     this.rain.mesh.visible = env.rain > 0.02;
     if (this.bolt) {
       this.boltLife -= dt;

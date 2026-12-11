@@ -138,10 +138,10 @@ export class Terrain {
   colorFor(h, slope, x, z, type) {
     const n = valueNoise(x * 0.05, z * 0.05, 3);
     const c = new THREE.Color();
-    const sand = new THREE.Color(0.74, 0.66, 0.5).multiplyScalar(0.9 + n * 0.15);
-    const grass = new THREE.Color(0.2, 0.3, 0.11).lerp(new THREE.Color(0.32, 0.36, 0.16), n);
-    const rock = new THREE.Color(0.36, 0.34, 0.32).lerp(new THREE.Color(0.25, 0.24, 0.23), n);
-    const dirt = new THREE.Color(0.35, 0.28, 0.2);
+    const sand = new THREE.Color(0.5, 0.42, 0.29).multiplyScalar(0.9 + n * 0.15);
+    const grass = new THREE.Color(0.075, 0.13, 0.04).lerp(new THREE.Color(0.15, 0.18, 0.065), n);
+    const rock = new THREE.Color(0.21, 0.195, 0.18).lerp(new THREE.Color(0.13, 0.125, 0.12), n);
+    const dirt = new THREE.Color(0.2, 0.15, 0.1);
     if (h < -0.5) return c.copy(sand).multiplyScalar(0.75);
     const beachTop = type === 'cliff' ? 0.5 : 2.4 + n * 0.8;
     if (h < beachTop && slope < 0.45) return c.copy(sand);

@@ -52,6 +52,7 @@ class Game {
     this.clock = new THREE.Timer();
     this.engine.renderer.setAnimationLoop(() => this.frame());
     window.__game = this;
+    this.campaign = CAMPAIGN;
   }
 
   // ------------------------------------------------------------------ navigation

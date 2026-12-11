@@ -87,14 +87,28 @@ export class Survivor {
       }
       case 'vessel': {
         const v = this.anchor.vessel;
+        v.model.updateMatrixWorld(true);
         v.spotWorld(this.anchor.spot, this.pos);
         const water = ocean.heightAt(this.pos.x, this.pos.z);
-        if (v.capsized || this.pos.y < water - 0.4) { this.toWater(); break; }
+        if (v.capsized || v.sink > 0.82 || this.pos.y < water - 1.6) { this.toWater(); break; }
         m.setAnim(v.small ? 'sit' : 'wave');
         break;
       }
       case 'ground': {
         m.setAnim('wave');
+        // walk over to a hook that has been set down close by (never off a ledge or into the sea)
+        if (heli && heli.hookOnSurface && !heli.winch.load && heli.winch.length > 2) {
+          const hk = heli.winch.hook;
+          const dx = hk.x - this.pos.x, dz = hk.z - this.pos.z, d = Math.hypot(dx, dz);
+          if (d < 14 && d > 0.8) {
+            const st = Math.min(1.3, d) * dt;
+            const nx = this.pos.x + (dx / d) * st, nz = this.pos.z + (dz / d) * st;
+            const ny = world.terrain.groundAt(nx, nz);
+            if (Math.abs(ny - this.pos.y) < 0.6 && ny > ocean.heightAt(nx, nz) + 0.3) {
+              this.pos.set(nx, ny, nz); this.facing = Math.atan2(dx, dz); m.setAnim('walk');
+            }
+          }
+        }
         // walk to a landed helicopter nearby
         if (heli && heli.onGround && !heli.crashed && heli.onboard.length < heli.capacity) {
           const d = Math.hypot(heli.position.x - this.pos.x, heli.position.z - this.pos.z);

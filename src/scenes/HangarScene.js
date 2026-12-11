@@ -61,7 +61,7 @@ export class HangarScene {
     s.add(this.table);
 
     // walls: corrugated steel
-    const corr = corrugatedNormal(256, 64, 20); corr.repeat.set(16, 3);
+    const corr = corrugatedNormal(256, 64, 10); corr.repeat.set(10, 2); corr.anisotropy = 8;
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x6f777f, roughness: 0.45, metalness: 0.75, normalMap: corr, side: THREE.DoubleSide });
     const back = new THREE.Mesh(new THREE.PlaneGeometry(64, 22), wallMat); back.position.set(0, 11, -32);
     const left = new THREE.Mesh(new THREE.PlaneGeometry(64, 22), wallMat); left.position.set(-32, 11, 0); left.rotation.y = Math.PI / 2;
@@ -100,16 +100,13 @@ export class HangarScene {
     for (const [x, z, sx, sy, sz] of [[24, -24, 2.4, 1.6, 1.6], [26.5, -24, 1.6, 1.0, 1.6], [24, -21.5, 1.6, 2.4, 1.6], [-24, 18, 1.2, 1.0, 2.4]]) pb.add('crate', new THREE.BoxGeometry(sx, sy, sz), M4([x, sy / 2, z]));
     pb.add('cart', new THREE.BoxGeometry(1.2, 0.9, 0.6), M4([14, 0.75, -10]));
     pb.add('cart', new THREE.BoxGeometry(1.2, 0.05, 0.6), M4([14, 0.3, -10]));
-    for (let i = 0; i < 6; i++) pb.add('steel', new THREE.BoxGeometry(1.4, 0.12, 0.35), M4([-16, 0.25 + i * 0.32, -8 + i * 0.3]));
-    pb.add('steel', new THREE.BoxGeometry(0.08, 2.4, 2.2), M4([-16.7, 1.2, -7.2], [0.6, 0, 0]));
-    pb.add('steel', new THREE.BoxGeometry(0.08, 2.4, 2.2), M4([-15.3, 1.2, -7.2], [0.6, 0, 0]));
     // wall banner
     const bc = makeCanvas(1024, 256); const bg = bc.getContext('2d');
     bg.fillStyle = '#c8501e'; bg.fillRect(0, 0, 1024, 256);
     bg.fillStyle = '#fff'; bg.font = '300 84px Arial'; bg.textAlign = 'center'; bg.fillText('RESCUE  HORIZON', 512, 120);
     bg.font = 'bold 34px Arial'; bg.fillText('SO THAT OTHERS MAY LIVE', 512, 190);
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(20, 5), new THREE.MeshStandardMaterial({ map: canvasTex(bc), roughness: 0.8 }));
-    banner.position.set(0, 13, -31.8);
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(16, 4), new THREE.MeshStandardMaterial({ map: canvasTex(bc), roughness: 0.8 }));
+    banner.position.set(0, 10.5, -31.8);
     s.add(banner);
     const built = pb.build({
       steel: new THREE.MeshStandardMaterial({ color: 0x4a5056, roughness: 0.5, metalness: 0.8 }),
@@ -165,7 +162,7 @@ export class HangarScene {
   activate(spec) {
     const cam = this.engine.camera;
     cam.fov = 45; cam.near = 0.1; cam.updateProjectionMatrix();
-    cam.position.set(14, 5, 16);
+    cam.position.set(10, 3.8, 11.5);
     this.controls.target.set(0, 2.2, 0);
     this.controls.enabled = true;
     this.show(spec);

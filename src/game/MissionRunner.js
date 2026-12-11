@@ -283,7 +283,15 @@ export class MissionRunner {
 
     // outcome
     if (this.total - this.lost < this.required) return this.fail('Too many survivors lost');
-    if (this.timeLimit && this.elapsed > this.timeLimit && this.delivered < this.required) return this.fail('Out of time');
+    // time limit: anyone still waiting for pickup is lost; people already aboard can still be flown home
+    if (this.timeLimit && this.elapsed > this.timeLimit && !this.flags.timeUp) {
+      this.flags.timeUp = true;
+      let n = 0;
+      for (const s of this.survivors) if (s.awaiting) { s.state = 'lost'; s.root.visible = false; if (s.dye) s.dye.visible = false; this.lost++; n++; }
+      if (n) w.radio.say(CALL, n === 1 ? 'Time is up. We have lost the last survivor out there…' : `Time is up. ${n} survivors could not be reached…`, { priority: true });
+      else if (h.onboard.length || (wn.load)) w.radio.say(CALL, 'Time is up for the search. Bring the people you have aboard home.');
+      if (this.total - this.lost < this.required) return this.fail('Out of time');
+    }
     if (h.engine === 'off' && h.fuel <= 0 && h.onGround && !onPad) return this.fail('Out of fuel');
     const remaining = this.survivors.filter((s) => s.awaiting || s.state === 'hooked' || s.state === 'boarded').length;
     if (!this.mission.tutorial && this.delivered >= this.required && remaining === 0 && !h.onboard.length && onPad) this.complete();

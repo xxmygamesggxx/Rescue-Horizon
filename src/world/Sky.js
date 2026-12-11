@@ -47,7 +47,7 @@ export function createSkyMaterial() {
       vec3 skyGradient(vec3 dir) {
         float y = dir.y;
         float hy = max(y, 0.0);
-        vec3 col = mix(uHorizon, uZenith, pow(hy, 0.42));
+        vec3 col = mix(uHorizon, uZenith, pow(hy, 0.34));
         // brighter haze band right at the horizon
         col += uHorizon * 0.08 * exp(-hy * 30.0);
         if (y < 0.0) col = mix(uHorizon, uGround, smoothstep(0.0, -0.12, y));
@@ -91,7 +91,7 @@ export function createSkyMaterial() {
           float warp = fbm2(q * 0.7 + uTime * 0.004, 3);
           float n = fbm2(q + warp * 0.7, 6) * 1.15 - 0.05;
           float cov = uCoverage;
-          float dens = smoothstep(1.0 - cov * 0.8 - 0.05, 1.0 - cov * 0.8 + 0.16, n);
+          float dens = smoothstep(1.0 - cov * 0.92 - 0.05, 1.0 - cov * 0.92 + 0.14, n);
           dens = mix(dens, smoothstep(0.25, 0.65, n) * 0.6 + 0.4, smoothstep(0.85, 1.0, cov));
           // light marching proxy: sample toward the sun
           float n2 = fbm2(q + warp * 0.7 + uSunDir.xz * 0.35, 4);
@@ -117,8 +117,8 @@ export function createSkyMaterial() {
           // high cirrus streaks
           vec2 cq = dir.xz * (9000.0 / (y + 0.05)) * 0.00006 + uCloudOffset * 0.00002;
           float ci = fbm2(vec2(cq.x * 0.5, cq.y * 3.0), 5);
-          float cir = smoothstep(0.5, 0.85, ci) * uCirrus * (1.0 - cov) * fade;
-          col = mix(col, uSunColor * 0.7 * dayLight + uHorizon * 0.5, cir * 0.5);
+          float cir = smoothstep(0.6, 0.9, ci) * uCirrus * (1.0 - cov) * fade;
+          col = mix(col, uSunColor * 0.7 * dayLight + uHorizon * 0.5, cir * 0.35);
         }
 
         // atmospheric fog pulls the sky toward the horizon colour

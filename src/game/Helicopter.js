@@ -331,8 +331,11 @@ export class Helicopter {
     // pendulum (position-based dynamics with an inextensible rope)
     const m = w.load ? 90 : 12;
     w.hookVel.y -= G * dt;
-    const rel = _v.copy(this.windVel).sub(w.hookVel);
-    w.hookVel.addScaledVector(rel, (w.load ? 0.12 : 0.35) * dt);
+    // aerodynamic drag on hook / survivor only while airborne (the floor check below handles water)
+    if (!this.hookOnSurface) {
+      const rel = _v.copy(this.windVel).sub(w.hookVel);
+      w.hookVel.addScaledVector(rel, (w.load ? 0.06 : 0.16) * dt);
+    }
     // rotor downwash pushes the hook down near the aircraft
     const dwn = Math.max(0, 1 - w.anchor.distanceTo(w.hook) / 25) * this.rpm;
     w.hookVel.y -= dwn * 6 * dt;
@@ -353,9 +356,11 @@ export class Helicopter {
     if (w.hook.y < floor) {
       w.hook.y = floor;
       if (w.hookVel.y < 0) w.hookVel.y = 0;
-      w.hookVel.x *= Math.exp(-dt * 3); w.hookVel.z *= Math.exp(-dt * 3);
+      const wd = Math.exp(-dt * (water > ground ? 6 : 3));
+      w.hookVel.x *= wd; w.hookVel.z *= wd;
       this.hookInWater = water > ground && w.hook.y < water + 0.2;
-    } else this.hookInWater = false;
+      this.hookOnSurface = true;
+    } else { this.hookInWater = false; this.hookOnSurface = false; }
     // render cable
     this.cable.visible = true;
     this.hookMesh.visible = true;
