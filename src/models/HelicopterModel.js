@@ -714,7 +714,7 @@ export function buildHelicopter(spec) {
     rotorY: def.rotorY * (spec.scale || 1),
     length: (body.zMax - body.zMin) * (spec.scale || 1),
     gearHeight: 0,
-    eye: new THREE.Vector3(...def.eye).multiplyScalar(spec.scale || 1),
+    eye: new THREE.Vector3(...interior.eye).multiplyScalar(spec.scale || 1),
     cabinY: def.stations[8]?.y ?? 1.6,
     winchLocal: new THREE.Vector3(...def.winch),
   };
@@ -744,31 +744,38 @@ function buildInterior(def, body, M, spec) {
   const roofY = ci.y + ci.h / 2 - 0.12;
   const halfW = ci.w / 2 - 0.1;
 
-  // cockpit tub: floor, lower side walls, bulkhead
+  // seated eye point derived from the tub so every airframe frames the windscreen properly
+  const eyeY = Math.min(floorY + (light ? 1.0 : 1.08), roofY - 0.2);
+  const eyeZ = cz - 0.2;
+  const eye = [def.eye[0], eyeY, eyeZ];
+
+  // cockpit tub: floor, lower side walls, rear bulkhead
   pb.add('interior', new THREE.BoxGeometry(halfW * 2, 0.05, 2.0), M4([0, floorY, cz]));
   for (const sx of [1, -1]) {
-    pb.add('interior', new THREE.BoxGeometry(0.05, 0.65, 2.2), M4([sx * halfW, floorY + 0.32, cz - 0.1]));
+    pb.add('interior', new THREE.BoxGeometry(0.05, 0.45, 2.0), M4([sx * halfW, floorY + 0.22, cz]));
   }
   pb.add('interiorLight', new THREE.BoxGeometry(halfW * 2, roofY - floorY, 0.06), M4([0, (roofY + floorY) / 2, cz - 1.15]));
-  pb.add('interior', new THREE.BoxGeometry(halfW * 1.4, 0.06, 1.6), M4([0, roofY, cz - 0.3]));
+  // roof structure only behind the pilot's head: the canopy above and ahead is glazed
+  pb.add('interior', new THREE.BoxGeometry(halfW * 1.6, 0.06, 0.7), M4([0, roofY, eyeZ - 0.55]));
+  pb.add('interior', new THREE.BoxGeometry(0.36, 0.1, 0.55), M4([0, roofY - 0.06, eyeZ - 0.45]));
 
-  // instrument panel + glare shield
-  const panelZ = cz + (light ? 0.75 : 0.85);
-  const panelY = floorY + (light ? 0.62 : 0.72);
-  pb.add('interior', new THREE.BoxGeometry(halfW * 1.9, 0.5, 0.12), M4([0, panelY, panelZ], [-0.35, 0, 0]));
-  pb.add('black', new THREE.BoxGeometry(halfW * 1.95, 0.05, 0.42), M4([0, panelY + 0.27, panelZ - 0.05], [0.08, 0, 0]));
-  // centre console
-  pb.add('interior', new THREE.BoxGeometry(0.34, 0.42, 1.1), M4([0, floorY + 0.22, cz + 0.05]));
-  // overhead console
-  pb.add('interior', new THREE.BoxGeometry(0.5, 0.12, 0.8), M4([0, roofY - 0.08, cz + 0.1]));
+  // instrument panel + glare shield, kept well below the eye line
+  const panelZ = eyeZ + (light ? 0.78 : 0.88);
+  const panelTop = eyeY - (light ? 0.36 : 0.4);
+  const panelY = panelTop - 0.24;
+  pb.add('interior', new THREE.BoxGeometry(halfW * 1.9, 0.48, 0.1), M4([0, panelY, panelZ], [-0.25, 0, 0]));
+  pb.add('black', new THREE.BoxGeometry(halfW * 1.9, 0.04, 0.3), M4([0, panelTop, panelZ + 0.06], [0.05, 0, 0]));
+  // panel pedestal down to the floor + centre console
+  pb.add('interior', new THREE.BoxGeometry(0.26, panelY - 0.26 - floorY, 0.2), M4([0, (panelY - 0.26 + floorY) / 2, panelZ + 0.04]));
+  pb.add('interior', new THREE.BoxGeometry(0.3, 0.22, 0.8), M4([0, floorY + 0.11, cz]));
 
   // seats
   for (const sx of [1, -1]) {
     const x = sx * (light ? 0.38 : 0.5);
-    pb.add('seat', new THREE.BoxGeometry(0.5, 0.12, 0.5), M4([x, floorY + 0.42, cz - 0.35]));
-    pb.add('seat', new THREE.BoxGeometry(0.5, 0.75, 0.12), M4([x, floorY + 0.82, cz - 0.62], [-0.12, 0, 0]));
-    pb.add('seat', new THREE.BoxGeometry(0.3, 0.22, 0.1), M4([x, floorY + 1.3, cz - 0.7], [-0.12, 0, 0]));
-    pb.add('metal', new THREE.BoxGeometry(0.42, 0.36, 0.42), M4([x, floorY + 0.18, cz - 0.4]));
+    pb.add('seat', new THREE.BoxGeometry(0.5, 0.12, 0.5), M4([x, floorY + 0.4, eyeZ - 0.05]));
+    pb.add('seat', new THREE.BoxGeometry(0.5, 0.7, 0.12), M4([x, floorY + 0.78, eyeZ - 0.38], [-0.12, 0, 0]));
+    pb.add('seat', new THREE.BoxGeometry(0.3, 0.2, 0.1), M4([x, eyeY + 0.02, eyeZ - 0.48], [-0.12, 0, 0]));
+    pb.add('metal', new THREE.BoxGeometry(0.42, 0.34, 0.42), M4([x, floorY + 0.17, eyeZ - 0.08]));
     // pedals
     pb.add('metal', new THREE.BoxGeometry(0.08, 0.14, 0.03), M4([x - 0.12, floorY + 0.12, panelZ - 0.15], [0.5, 0, 0]));
     pb.add('metal', new THREE.BoxGeometry(0.08, 0.14, 0.03), M4([x + 0.12, floorY + 0.12, panelZ - 0.15], [0.5, 0, 0]));
@@ -782,14 +789,14 @@ function buildInterior(def, body, M, spec) {
   };
   const zs = light ? [1.55, 2.72] : [3.42, 4.58];
   const top = body.surface(zs[0], 0.0, -0.06).pos, front = body.surface(zs[1], 0.0, -0.06).pos;
-  pillar(top, front, 0.03);
+  pillar(top, front, 0.018);
   for (const v of [0.12, 0.88]) {
     const a = body.surface(zs[0], v, -0.06).pos, b = body.surface(zs[1] - 0.1, v + (v < 0.5 ? 0.06 : -0.06), -0.06).pos;
-    pillar(a, b, 0.045);
+    pillar(a, b, 0.026);
   }
   for (const v of [0.27, 0.73]) {
     const a = body.surface(zs[0] - 0.85, v, -0.06).pos, b = body.surface(zs[0] - 0.85, v < 0.5 ? 0.12 : 0.88, -0.06).pos;
-    pillar(a, b, 0.05);
+    pillar(a, b, 0.03);
   }
 
   // cabin: troop seats along walls, floor, ceiling lights
@@ -818,7 +825,7 @@ function buildInterior(def, body, M, spec) {
   const sw = halfW * 0.85;
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * 0.5), scrMat);
   scr.position.set(-sw / 2 - 0.03, panelY + 0.02, panelZ - 0.07);
-  scr.rotation.x = -0.35;
+  scr.rotation.x = 0.25;
   scr.rotation.y = Math.PI; // face the pilot (looking +Z)
   const scr2 = scr.clone();
   scr2.position.x = sw / 2 + 0.03;
@@ -827,15 +834,15 @@ function buildInterior(def, body, M, spec) {
 
   // controls: cyclic and collective (animated)
   const cyclic = new THREE.Group();
-  cyclic.position.set(def.eye[0], floorY + 0.05, cz - 0.05);
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, 0.62, 8), M.black);
-  stick.position.y = 0.31;
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), M.rubber);
-  grip.position.y = 0.64;
+  cyclic.position.set(def.eye[0], floorY + 0.05, eyeZ + 0.16);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.5, 8), M.black);
+  stick.position.y = 0.25;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.11, 8), M.rubber);
+  grip.position.y = 0.53;
   cyclic.add(stick, grip);
   cockpit.add(cyclic);
   const collective = new THREE.Group();
-  collective.position.set(def.eye[0] + 0.3, floorY + 0.3, cz - 0.5);
+  collective.position.set(def.eye[0] + 0.3, floorY + 0.3, eyeZ - 0.2);
   const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 8).rotateX(Math.PI / 2), M.black);
   lever.position.z = 0.3;
   collective.add(lever);
@@ -843,5 +850,5 @@ function buildInterior(def, body, M, spec) {
 
   const built = pb.build({ interior: M.interior, interiorLight: M.interiorLight, seat: M.seat, metal: M.metal, black: M.black, white: M.white }, { castShadow: false });
   cockpit.add(built);
-  return { group, cockpit, cabin, mfd, cyclic, collective };
+  return { group, cockpit, cabin, mfd, cyclic, collective, eye };
 }

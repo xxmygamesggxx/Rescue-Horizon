@@ -177,8 +177,10 @@ export class MissionRunner {
     for (const s of this.survivors) {
       if (s.spotted || !s.active) continue;
       const d = h.position.distanceTo(s.pos);
-      let seen = d < Math.max(110, vis);
-      if (night > 0.3 && d < 900 && env.w.fog < 0.0015) seen = true; // strobes
+      // a head in the water is tiny; boats and people ashore are far easier to see
+      const base = s.state === 'vessel' ? 900 : s.state === 'water' ? 240 : 450;
+      let seen = d < Math.max(70, Math.min(base * (s.dye ? 1.35 : 1), vis));
+      if (night > 0.3 && d < 480 && env.w.fog < 0.0015) seen = true; // strobes
       if (spot && d < 420) {
         const to = s.pos.clone().sub(spot.pos).normalize();
         if (to.dot(spot.dir) > spot.cos - 0.04) seen = true;
@@ -204,7 +206,7 @@ export class MissionRunner {
         if (!(s.state === 'water' || s.state === 'vessel' || s.state === 'ground')) continue;
         const dx = wn.hook.x - s.pos.x, dz = wn.hook.z - s.pos.z;
         const dy = wn.hook.y - (s.pos.y + 1.3);
-        if (Math.hypot(dx, dz) < 2.6 && Math.abs(dy) < 2.6) {
+        if (Math.hypot(dx, dz) < 3.2 && Math.abs(dy) < 3) {
           if (h.onboard.length >= h.capacity) {
             if (!this.flags.fullWarn) { this.flags.fullWarn = true; w.radio.say('CREW', 'Cabin is full! We have to drop these people off first.'); }
             continue;

@@ -9,7 +9,7 @@ export class CameraRig {
     this.camera = camera;
     this.mode = 'chase';
     this.orbitYaw = 0; this.orbitPitch = 0.22; this.dist = 26;
-    this.headYaw = 0; this.headPitch = -0.08;
+    this.headYaw = 0; this.headPitch = -0.2;
     this.pos = new THREE.Vector3();
     this.look = new THREE.Vector3();
     this.smoothYaw = 0;
@@ -18,7 +18,7 @@ export class CameraRig {
     this.fov = 60;
   }
 
-  setMode(m) { this.mode = m; this.headYaw = 0; this.headPitch = -0.08; }
+  setMode(m) { this.mode = m; this.headYaw = 0; this.headPitch = -0.2; }
   toggleView() { this.setMode(this.mode === 'cockpit' ? 'chase' : 'cockpit'); return this.mode; }
 
   reset(heli) {

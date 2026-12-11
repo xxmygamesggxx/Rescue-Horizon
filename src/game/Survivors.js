@@ -63,16 +63,26 @@ export class Survivor {
     switch (this.state) {
       case 'water': {
         this.exposure += dt;
-        const w = env.wind;
         this.pos.x += (this.drift.x + Math.sin(env.windDir) * 0.12) * dt;
         this.pos.z += (this.drift.y + Math.cos(env.windDir) * 0.12) * dt;
         this.pos.y = ocean.heightAt(this.pos.x, this.pos.z) - 1.12;
-        m.setAnim(this.spotted && heli && heli.position.distanceTo(this.pos) < 220 ? 'tread' : 'tread');
+        // swim toward a hook that has been lowered into the water nearby
+        const hook = heli && heli.winch.length > 2 && !heli.winch.load ? heli.winch.hook : null;
+        let swimming = false;
+        if (hook && hook.y < this.pos.y + 3.5) {
+          const dx = hook.x - this.pos.x, dz = hook.z - this.pos.z, d = Math.hypot(dx, dz);
+          if (d < 16 && d > 0.6) {
+            const sp = Math.min(1.1, d) * dt;
+            this.pos.x += (dx / d) * sp; this.pos.z += (dz / d) * sp;
+            this.facing = Math.atan2(dx, dz);
+            swimming = true;
+          }
+        }
+        m.setAnim(swimming ? 'tread' : this.spotted && heli && heli.position.distanceTo(this.pos) < 200 ? 'wave' : 'tread');
         if (this.dye) {
           this.dye.position.set(this.pos.x, this.pos.y + 1.2, this.pos.z);
           this.dye.visible = true;
         }
-        void w;
         break;
       }
       case 'vessel': {

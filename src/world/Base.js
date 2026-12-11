@@ -155,8 +155,11 @@ export class RescueBase {
     this.officePos = new THREE.Vector3(30, ob, 60);
 
     // ---------------- lighthouse on the eastern point
-    let lx = 0, lz = 0;
-    for (let r = 200; r < 600; r += 6) { const h = t.heightAt(r * 0.86, r * 0.5); if (h < 6) break; lx = r * 0.86; lz = r * 0.5; }
+    let lx = 172, lz = 100;
+    for (let r = 120; r < 600; r += 4) {
+      const h = t.heightAt(r * 0.86, r * 0.5);
+      if (h >= 6) { lx = r * 0.86; lz = r * 0.5; } else if (r > 200) break;
+    }
     const lb = t.heightAt(lx, lz);
     pb.add('white', new THREE.CylinderGeometry(2.2, 3.2, 24, 20), M4([lx, lb + 12, lz]));
     pb.add('red', new THREE.CylinderGeometry(2.25, 2.4, 3.5, 20), M4([lx, lb + 16, lz]));

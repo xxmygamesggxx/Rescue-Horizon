@@ -323,7 +323,7 @@ export class UI {
             <div class="b"><div class="row"><span data-g="eng">ENGINE OFF</span><span data-g="light">LIGHT OFF</span></div></div>
           </div>
         </div>
-        <div class="winch-ui panel"><div class="lbl" style="font-size:9px;letter-spacing:2px;color:var(--muted);text-align:center">HOIST</div><div class="bar"><i data-g="cable"></i></div><div class="w-state" data-g="wstate"></div></div>
+        <div class="winch-ui panel"><div class="lbl" style="font-size:9px;letter-spacing:2px;color:var(--muted)">HOIST CABLE</div><div class="bar"><i data-g="cable"></i></div><div class="w-state" data-g="wstate" style="text-align:left"></div></div>
         <div class="radar"><canvas width="440" height="440"></canvas></div>
         <div class="radio panel"></div>
         <div class="tutorial panel" style="display:none"><h4>Flight training</h4><div class="tt"></div><div class="tx"></div><div class="dots"></div><div class="skip">Press <span class="key">ESC</span> for menu · tutorial can be replayed from Settings</div></div>
@@ -421,7 +421,7 @@ export class UI {
       const showW = h.armDeploy > 0.1;
       wu.style.display = showW ? 'block' : 'none';
       if (showW) {
-        g.cable.style.height = (h.winch.length / h.winchMax) * 100 + '%';
+        g.cable.style.width = (h.winch.length / h.winchMax) * 100 + '%';
         let st = `${h.winch.length.toFixed(1)} m`;
         if (h.winch.load) st += '<br><span style="color:var(--good)">SURVIVOR ON HOOK</span>';
         else if (h.hookInWater) st += '<br><span style="color:var(--cyan)">HOOK IN WATER</span>';
