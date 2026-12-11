@@ -22,10 +22,10 @@ const PAL = {
 };
 
 const GRADES = {
-  day:    { lift: [0.0, 0.004, 0.012], gamma: [1, 1.0, 1.01], gain: [1.0, 1.0, 0.99], saturation: 1.06, contrast: 1.06, vignette: 0.3, exposure: 1.0 },
-  sunset: { lift: [0.012, 0.0, 0.02], gamma: [1.02, 1.0, 0.98], gain: [1.06, 0.98, 0.9], saturation: 1.1, contrast: 1.08, vignette: 0.38, exposure: 1.05 },
-  night:  { lift: [0.0, 0.006, 0.02], gamma: [0.98, 1.0, 1.05], gain: [0.86, 0.93, 1.1], saturation: 0.78, contrast: 1.04, vignette: 0.45, exposure: 1.35 },
-  storm:  { lift: [0.01, 0.016, 0.024], gamma: [0.98, 1.0, 1.03], gain: [0.93, 0.98, 1.05], saturation: 0.76, contrast: 1.1, vignette: 0.45, exposure: 1.1 },
+  day:    { lift: [0.0, 0.004, 0.012], gamma: [1, 1.0, 1.01], gain: [1.0, 1.0, 0.99], saturation: 0.98, contrast: 1.04, vignette: 0.3, exposure: 0.95 },
+  sunset: { lift: [0.012, 0.0, 0.02], gamma: [1.02, 1.0, 0.98], gain: [1.06, 0.98, 0.9], saturation: 1.0, contrast: 1.06, vignette: 0.38, exposure: 1.0 },
+  night:  { lift: [0.0, 0.006, 0.02], gamma: [0.98, 1.0, 1.05], gain: [0.86, 0.93, 1.1], saturation: 0.78, contrast: 1.03, vignette: 0.45, exposure: 1.3 },
+  storm:  { lift: [0.01, 0.016, 0.024], gamma: [0.98, 1.0, 1.03], gain: [0.93, 0.98, 1.05], saturation: 0.74, contrast: 1.08, vignette: 0.45, exposure: 1.05 },
 };
 
 export class Environment {
@@ -137,7 +137,7 @@ export class Environment {
 
     // sun & moon
     const a = ((this.time - 6) / 24) * Math.PI * 2;
-    this.sunDir.set(Math.cos(a) * 0.82, Math.sin(a) * 0.92, -0.35 + Math.sin(a) * 0.05).normalize();
+    this.sunDir.set(Math.cos(a) * 0.82, Math.sin(a) * 0.9 + 0.07, -0.35 + Math.sin(a) * 0.05).normalize();
     this.moonDir.set(-this.sunDir.x, Math.max(0.25, -this.sunDir.y), 0.45).normalize();
     const e = this.sunDir.y;
     const dayW = smoothstep(0.05, 0.35, e);

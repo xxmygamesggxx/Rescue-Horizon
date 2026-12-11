@@ -49,7 +49,7 @@ export function createSkyMaterial() {
         float hy = max(y, 0.0);
         vec3 col = mix(uHorizon, uZenith, pow(hy, 0.42));
         // brighter haze band right at the horizon
-        col += uHorizon * 0.18 * exp(-hy * 22.0);
+        col += uHorizon * 0.08 * exp(-hy * 30.0);
         if (y < 0.0) col = mix(uHorizon, uGround, smoothstep(0.0, -0.12, y));
         return col;
       }
@@ -89,9 +89,9 @@ export function createSkyMaterial() {
           // low cumulus / stratus layer
           vec2 q = p * 0.00042;
           float warp = fbm2(q * 0.7 + uTime * 0.004, 3);
-          float n = fbm2(q + warp * 0.7, 6);
+          float n = fbm2(q + warp * 0.7, 6) * 1.15 - 0.05;
           float cov = uCoverage;
-          float dens = smoothstep(1.0 - cov * 0.92 - 0.12, 1.0 - cov * 0.92 + 0.32, n);
+          float dens = smoothstep(1.0 - cov * 0.8 - 0.05, 1.0 - cov * 0.8 + 0.16, n);
           dens = mix(dens, smoothstep(0.25, 0.65, n) * 0.6 + 0.4, smoothstep(0.85, 1.0, cov));
           // light marching proxy: sample toward the sun
           float n2 = fbm2(q + warp * 0.7 + uSunDir.xz * 0.35, 4);

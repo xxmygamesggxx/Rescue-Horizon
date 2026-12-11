@@ -74,7 +74,7 @@ export class World {
     this.clearMission();
     this.setHelicopter(spec);
     this.env.setWeather('scattered', true);
-    this.env.setTime(18.35);
+    this.env.setTime(17.75);
     this.env.windDir = 0.9;
     this.env.cycle = false;
     this.heli.rpm = 1; this.heli.engine = 'running';
@@ -104,8 +104,10 @@ export class World {
     h.updateFX(dt);
     // slow cinematic orbit around the aircraft
     const cam = this.engine.camera;
-    const a = this.menuT * 0.03 + 2.2;
-    const camPos = p.clone().add(new THREE.Vector3(Math.cos(a) * 30, 4 + Math.sin(this.menuT * 0.07) * 3, Math.sin(a) * 30));
+    // frame the aircraft against the low sun so the glitter path sits behind it
+    const sun = this.env.sunDir;
+    const sa = Math.atan2(-sun.z, -sun.x) + Math.sin(this.menuT * 0.05) * 0.55;
+    const camPos = p.clone().add(new THREE.Vector3(Math.cos(sa) * 28, 3 + Math.sin(this.menuT * 0.07) * 2.5, Math.sin(sa) * 28));
     camPos.y = Math.max(camPos.y, this.ocean.heightAt(camPos.x, camPos.z) + 3);
     cam.position.copy(camPos);
     cam.lookAt(p.x - 6, p.y + 1, p.z);
