@@ -3,6 +3,9 @@ import { fbm, ridged, smoothstep, clamp, mulberry32, valueNoise } from '../core/
 import { detailNoiseCanvas, canvasTex, windowsTexture } from '../models/Textures.js';
 import { Assets } from '../core/Assets.js';
 
+/** Ground level of the rescue base airfield; the helipad deck sits 1.2 m above it. */
+export const BASE_LEVEL = 12.8;
+
 const SEA_FLOOR = -45;
 
 let detailTex = null;
@@ -84,6 +87,10 @@ export class Terrain {
         const pad = smoothstep(0.62, 0.42, d);
         const beach = d < 1.0 ? 1.6 * smoothstep(1.0, 0.82, d) + (d < 0.82 ? (0.82 - d) * 6 : 0) : under;
         h = Math.max(beach, plateau * pad + hills);
+        // level airfield (helipad, hangar, apron, tower, fuel farm, offices) blending into the hills
+        const ax = Math.max(Math.abs(dx + 25) - 85, 0), az = Math.max(Math.abs(dz) - 75, 0);
+        const flat = smoothstep(45, 0, Math.hypot(ax, az));
+        h += (BASE_LEVEL - h) * flat * smoothstep(0.75, 0.55, d);
         if (d >= 1.0) h = under;
         break;
       }

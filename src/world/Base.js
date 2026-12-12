@@ -112,8 +112,9 @@ export class RescueBase {
     ac.fillStyle = '#55585b'; ac.fillRect(0, 0, 512, 512);
     noiseFill(ac, 512, 512, { scale: 0.03, alpha: 0.3, color: [30, 30, 30], seed: 5, octaves: 4 });
     ac.strokeStyle = '#d8b030'; ac.lineWidth = 6; ac.beginPath(); ac.moveTo(0, 256); ac.lineTo(512, 256); ac.stroke();
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(70, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: canvasTex(apronC), roughness: 0.85 }));
-    apron.position.set(-30, Math.max(t.heightAt(-30, 6), 8) + 0.08, 6);
+    // runs from the hangar doors to the helipad's western edge, never under the deck
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(50, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: canvasTex(apronC), roughness: 0.85 }));
+    apron.position.set(-40.5, Math.max(t.heightAt(-40.5, 6), 8) + 0.08, 6);
     apron.receiveShadow = true;
     g.add(apron);
 
